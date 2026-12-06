@@ -9,7 +9,7 @@ main{max-width:760px;margin:0 auto;padding:32px 16px 64px}h1{font-size:26px;marg
 #delete{scroll-margin-top:16px}
 </style></head><body><main>
 <h1>동방열국지 개인정보처리방침</h1>
-<p class="note">시행일: 2026년 11월 8일 (최초 2026년 10월 23일 · 11항 추가 2026년 10월 31일 · 연락처 변경 2026년 11월 7일 · 12항(광고) 추가 2026년 11월 8일) · 운영자: 주식회사 덕도 · 문의: contact@dukdocorp.org</p>
+<p class="note">시행일: 2026년 12월 5일 (최초 2026년 10월 23일 · 11항 추가 2026년 10월 31일 · 연락처 변경 2026년 11월 7일 · 12항(광고) 추가 2026년 11월 8일 · 13항(오류 보고) 추가 2026년 12월 5일) · 운영자: 주식회사 덕도 · 문의: contact@dukdocorp.org</p>
 
 <p>「동방열국지」(이하 “게임”)는 이용자의 개인정보를 소중히 다루며, 게임 저장 기능에 꼭 필요한 정보만 처리합니다.</p>
 
@@ -20,7 +20,7 @@ main{max-width:760px;margin:0 auto;padding:32px 16px 64px}h1{font-size:26px;marg
 <tr><td>게임 저장 자료(진행 상황, 이름 붙인 저장, 저장 시각)</td><td>로그인한 상태에서 게임을 할 때</td><td>다른 기기에서 이어 하기</td></tr>
 <tr><td>게임 설정·저장(언어, 효과음, 자동 저장 등)</td><td>항상</td><td>이용자의 기기 안(브라우저 저장소)에만 보관하며 운영자에게 전송되지 않음</td></tr>
 </table>
-<p>위치 정보, 연락처, 결제 정보는 수집하지 않으며, 이용 행태 분석 도구를 쓰지 않습니다. 로그인하지 않으면 어떤 개인정보도 서버로 보내지 않습니다. 앱(안드로이드·아이폰)의 광고는 <a href="#ads">12항</a>을 보세요 — 웹(브라우저) 판에는 광고가 없습니다.</p>
+<p>위치 정보, 연락처, 결제 정보는 수집하지 않으며, 이용 행태 분석 도구를 쓰지 않습니다. 로그인하지 않으면 어떤 개인정보도 서버로 보내지 않습니다(<a href="#reports">13항</a>의 오류 보고는 개인을 알 수 있는 정보를 담지 않습니다). 앱(안드로이드·아이폰)의 광고는 <a href="#ads">12항</a>을 보세요 — 웹(브라우저) 판에는 광고가 없습니다.</p>
 
 <h2>2. 보관 위치와 기간</h2>
 <p>로그인 정보와 게임 저장은 Google LLC가 제공하는 Firebase(Authentication, Cloud Firestore)에 보관됩니다. 이용자가 계정 데이터를 삭제할 때까지 보관하며, 삭제하면 지체 없이 파기합니다.</p>
@@ -50,7 +50,7 @@ main{max-width:760px;margin:0 auto;padding:32px 16px 64px}h1{font-size:26px;marg
 <table>
 <tr><th>이전받는 자</th><td>Google LLC (Firebase) · 연락처 <a href="https://firebase.google.com/support">firebase.google.com/support</a></td></tr>
 <tr><th>이전 국가</th><td>미국 등 Google 데이터센터 소재 국가</td></tr>
-<tr><th>이전 항목</th><td>1항의 구글 계정 정보, 게임 저장 자료</td></tr>
+<tr><th>이전 항목</th><td>1항의 구글 계정 정보, 게임 저장 자료, 13항의 오류 보고·버그 신고</td></tr>
 <tr><th>이전 시점·방법</th><td>이용자가 로그인하거나 저장할 때 암호화된 네트워크(HTTPS)로 전송</td></tr>
 <tr><th>보유 기간</th><td>2항과 같음</td></tr>
 </table>
@@ -91,8 +91,18 @@ main{max-width:760px;margin:0 auto;padding:32px 16px 64px}h1{font-size:26px;marg
 <li>만 14세 미만 아동에게는 맞춤형 광고를 보여 주지 않도록 요청합니다(5항).</li>
 </ul>
 
+<h2 id="reports">13. 오류 보고·버그 신고 (2026년 12월 5일부터)</h2>
+<p>게임에 오류가 나면 앱·웹이 아래 정보를 운영자 서버로 자동으로 보냅니다. 「버그 신고」를 누르면 이용자가 쓴 글과 함께 보냅니다.</p>
+<ul>
+<li>자동 오류 보고: 오류 문구, 오류가 난 프로그램 위치, 게임 판 번호·채널(정식/베타), 기기 종류(안드로이드·아이폰·웹 중 하나)</li>
+<li>버그 신고(누를 때만): 이용자가 쓴 글, 신고할 때의 게임 상태 요약(턴·나라 등), 최근 게임 기록, 같은 이용자의 신고를 묶기 위해 11항의 익명 식별자를 되돌릴 수 없게 바꾼 값</li>
+<li>담지 않는 것: 이름·이메일·구글 계정 정보, 계정 고유 번호(UID) 자체, IP 주소(남용을 막는 횟수 셈에만 잠깐 쓰고 저장하지 않음). 오류 문구 속 메일 주소·인터넷 주소의 매개변수·긴 토큰은 지운 뒤 저장합니다.</li>
+<li>목적: 오류를 찾아 고치기. 받는 서버 Cloudflare, Inc., 보관 Google LLC(Firebase Cloud Firestore) — 미국 등(8항과 같음). <b>30일 보관 뒤 자동 삭제.</b></li>
+<li>4항 「계정 데이터 삭제」를 하면 그 이용자의 버그 신고도 함께 지워집니다. 자동 오류 보고는 이용자를 알 수 있는 값 없이 같은 오류끼리 횟수로만 묶입니다.</li>
+</ul>
+
 <h1 style="margin-top:56px">Privacy Policy (English)</h1>
-<p class="note">Effective November 8, 2026 (first version October 23, 2026 · contact changed November 7, 2026 · advertising section added November 8, 2026) · Operator: 주식회사 덕도 · Contact: contact@dukdocorp.org</p>
+<p class="note">Effective December 5, 2026 (first version October 23, 2026 · contact changed November 7, 2026 · advertising section added November 8, 2026 · error reports section added December 5, 2026) · Operator: 주식회사 덕도 · Contact: contact@dukdocorp.org</p>
 <p><b>What we process.</b> Only if you choose “Sign in with Google”: your Google account email, name, profile photo URL and user ID, and your game saves (progress, named saves, timestamps), used to sign you in and let you continue on other devices. Settings and local saves stay in your device’s browser storage and are never sent to us. We collect no location, contacts or payment data, and use no analytics. The Android and iPhone apps show ads (see <a href="#ads-en">Advertising</a> below); the web version has no ads.</p>
 <p><b>Where and how long.</b> Stored with Firebase (Authentication, Cloud Firestore) by Google LLC until you delete it. We do not sell or share personal data. Data is encrypted in transit (HTTPS).</p>
 <p id="delete-en"><b>Deleting your account data.</b> In the game open the ≡ menu → <b>Google account</b> → <b>Delete account data</b> → <b>Delete all</b>. Everything stored in your account and the game’s account record are deleted immediately. If you cannot use the app, email contact@dukdocorp.org with the Google account email you signed in with; we will delete it within 30 days.</p>
@@ -103,6 +113,8 @@ main{max-width:760px;margin:0 auto;padding:32px 16px 64px}h1{font-size:26px;marg
 <p><b>Anonymous identifier.</b> When you run the game, an anonymous user ID (Firebase Anonymous Authentication UID) is created for your device. It contains no name, email or other personal details. We use it to confirm that server requests (AI turn processing, purchase verification) come from this game and to link your saves and account data; processors are Google LLC (Firebase) and Cloudflare, Inc. (United States). If you later sign in with Google, the anonymous ID is merged into that Google account. Deleting the app or your browser data removes the ID from the device; a new one is created on the next launch. Use “Delete account data” (see <a href="#delete-en">above</a>) to remove it from our servers.</p>
 
 <p id="ads-en"><b>Advertising (apps from version 1.0.4 — Android and iPhone only; the web version has no ads).</b> The apps show a full-screen ad after every few battles, whether or not you have unlocked the full game. Ads are served by <b>Google LLC (Google AdMob)</b>; we do not receive personal data about you from ads. Google AdMob processes your <b>advertising ID</b> (Android advertising ID; on iPhone the IDFA only if you allow tracking), device information (model, OS, language, app version), your <b>IP address and an approximate location derived from it</b> (country/region level), and ad impressions and clicks — to show ads, limit frequency, prevent fraud, measure performance and, if you consent, personalize ads. <b>Choices:</b> in the EEA and UK, a Google consent form (UMP) appears on first launch and declining gives non-personalized ads; on iPhone, decline “Allow Tracking” or change it later in Settings → Privacy &amp; Security → Tracking; on Android, delete your advertising ID or opt out of ad personalization in Settings → Privacy (or Google) → Ads. Reinstalling the app shows the consent form again. Data is transferred to Google in the United States and other countries over encrypted connections. See <a href="https://policies.google.com/technologies/ads">https://policies.google.com/technologies/ads</a>. We ask Google not to show personalized ads to children under 14.</p>
+
+<p id="reports-en"><b>Error reports and bug reports</b> (from December 5, 2026). When the game hits an error, the app or web version automatically sends us: the error message, where in the program it happened, the game version and channel (release/beta), and the device type (Android, iPhone or web only). If you press "Report a bug", it also sends the text you write, a short summary of the game state (turn, country, etc.), recent game log lines, and a one-way transformed value of your anonymous identifier (see "Anonymous identifier") so that reports from the same player can be grouped. We do not include your name, email, Google account details, your user ID itself, or your IP address (used only briefly to limit abuse, never stored); email addresses, URL parameters and long tokens in error text are removed before storage. Purpose: finding and fixing bugs. Received by Cloudflare, Inc. and stored by Google LLC (Firebase Cloud Firestore) in the United States and other countries; <b>deleted automatically after 30 days</b>. "Delete account data" also deletes your bug reports; automatic error reports carry nothing that identifies you and are only counted per identical error.</p>
 
 <p class="note">Controller: Dukdo Co., Ltd. (주식회사 덕도) · CEO Kim, Kyungsun · Business registration no. 105-87-95652 · 291-6 Samsong-ro, Deogyang-gu, Goyang-si, Gyeonggi-do, Republic of Korea (Dukdo Co., Ltd.)</p>
 </main></body></html>
