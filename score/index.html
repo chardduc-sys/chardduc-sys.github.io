@@ -128,6 +128,15 @@ button:disabled{opacity:.45;cursor:default}
 .prog i{display:block;height:100%;width:0;background:var(--glow);border-radius:99px}
 .hint{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);background:rgba(12,16,21,.9);color:#fff;border:1px solid #3a4553;border-radius:99px;padding:8px 16px;font-size:14px;max-width:calc(100% - 24px);text-align:center;pointer-events:none}
 .turn{display:none}
+.nav{position:absolute;top:50%;transform:translateY(-50%);width:44px;height:88px;border-radius:12px;border:1px solid rgba(255,255,255,.3);background:rgba(20,26,34,.62);color:#fff;font-size:20px;padding:0;z-index:3;opacity:.85}
+.nav:active{opacity:1;background:rgba(60,201,176,.7)}
+.nav.prev{left:4px}.nav.next{right:4px}
+.bar .lever{display:inline-flex;align-items:center;gap:8px;background:#2a323d;border-color:#3a4553}
+.lever .knob{width:34px;height:20px;border-radius:99px;background:#5b6675;position:relative;flex:none;transition:background .15s}
+.lever .knob::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#fff;transition:left .15s}
+.lever.on .knob{background:var(--glow)}
+.lever.on .knob::after{left:16px}
+.lever:not(.on){background:#f0a35e;border-color:#f0a35e;color:#2a1403;font-weight:600}
 body.rot{position:fixed;top:0;left:0;overflow:hidden;transform-origin:0 0}
 @media (orientation:portrait){.turn{display:inline}}
 </style>
@@ -138,6 +147,7 @@ body.rot{position:fixed;top:0;left:0;overflow:hidden;transform-origin:0 0}
     <span class="state"><span class="dot" id="stDot"></span><b id="stState">대기</b><span class="meter" title="소리 크기"><i id="stMeter"></i></span><span class="tag" id="stTag" hidden>예제</span></span>
     <button id="stLearn" type="button">학습</button>
     <button id="stFollow" type="button" class="primary">따라가기</button>
+    <button id="stAuto" type="button" class="lever on" role="switch" aria-checked="true" hidden><span class="knob"></span><span id="stAutoTx">자동 넘김 켬</span></button>
     <button id="stStop" type="button" class="stop" hidden>끝내기</button>
     <button id="stMore" type="button" aria-label="설정">설정</button>
   </div>
@@ -150,6 +160,8 @@ body.rot{position:fixed;top:0;left:0;overflow:hidden;transform-origin:0 0}
     <div class="cursor" id="cursor"></div>
     <div class="prog" id="prog"><i id="progFill"></i></div>
     <div class="hint" id="hint" hidden></div>
+    <button id="navPrev" class="nav prev" type="button" aria-label="이전 줄">◀</button>
+    <button id="navNext" class="nav next" type="button" aria-label="다음 줄">▶</button>
   </div>
 </section>
 
@@ -240,10 +252,11 @@ function detectSystems(gray, w, h) {
   const runLen = new Uint32Array(h), runX0 = new Int32Array(h), runX1 = new Int32Array(h);
   for (let y = 0; y < h; y++) {
     if (rowInk[y] < minRun * 0.8) continue;
-    const o = y * w;
+    const o = y * w, up = y > 0 ? o - w : o, dn = y + 1 < h ? o + w : o;
     let s = -1, last = -1, bl = 0, bs = 0, be = 0;
     for (let x = 0; x < w; x++) {
-      if (dark[o + x]) {
+      // a neighbouring row counts too, so a slightly slanted or curved staff line stays one run
+      if (dark[o + x] || dark[up + x] || dark[dn + x]) {
         if (s < 0 || x - last > gapTol) {
           if (s >= 0 && last - s + 1 > bl) { bl = last - s + 1; bs = s; be = last; }
           s = x;
@@ -350,41 +363,45 @@ function detectSystems(gray, w, h) {
   let x0 = Math.min(...staves.map((s) => s.x0)), x1 = Math.max(...staves.map((s) => s.x1));
   x0 = Math.max(0, Math.round(x0 - sp * 3)); x1 = Math.min(w, Math.round(x1 + sp * 1.5));
 
-  // Cut between neighbouring systems at the middle of the widest blank band
   const blank = (y) => {
     let c = 0; const o = y * w;
     for (let x = x0; x < x1; x++) c += dark[o + x];
     return c <= 1;
   };
-  const cuts = [];
-  for (let i = 0; i + 1 < cores.length; i++) {
-    const a = cores[i].bottom + 1, b = cores[i + 1].top - 1;
-    let bs = -1, bl = 0, s = -1;
-    for (let y = a; y <= b + 1; y++) {
-      if (y <= b && blank(y)) { if (s < 0) s = y; }
-      else if (s >= 0) { if (y - s > bl) { bl = y - s; bs = s; } s = -1; }
-    }
-    cuts.push(bl > 0 ? Math.round(bs + bl / 2) : Math.round((a + b) / 2));
-  }
   const pad = Math.round(sp * 0.8);
   const trimUp = (from, limit) => { let y = from; while (y > limit && !blank(y - 1)) y--; return y; };
   const trimDown = (from, limit) => { let y = from; while (y < limit && !blank(y + 1)) y++; return y; };
-  // tight extent of each system inside its cuts
-  const systems = cores.map((c, i) => {
-    const lim0 = i > 0 ? cuts[i - 1] : -1, lim1 = i < cuts.length ? cuts[i] : -1;
-    return { coreTop: c.top, coreBottom: c.bottom, lim0, lim1, top: 0, bottom: 0 };
-  });
+  // Between two systems, give every column's ink run to the nearer system, so high and low
+  // notes (ledger lines, fingering) stay whole. Neighbouring strips may overlap a little.
+  const systems = cores.map((c) => ({ coreTop: c.top, coreBottom: c.bottom, top: -1, bottom: -1 }));
   const ups = [], downs = [];
-  systems.forEach((s) => {
-    if (s.lim0 >= 0) { let y = s.lim0; while (y < s.coreTop && blank(y)) y++; s.top = Math.max(s.lim0, y - pad); ups.push(s.coreTop - s.top); }
-    if (s.lim1 >= 0) { let y = s.lim1; while (y > s.coreBottom && blank(y)) y--; s.bottom = Math.min(s.lim1, y + pad); downs.push(s.bottom - s.coreBottom); }
-  });
+  for (let i = 0; i + 1 < systems.length; i++) {
+    const A = systems[i], B = systems[i + 1];
+    const a = A.coreBottom + 1, b = B.coreTop - 1;
+    let maxUp = A.coreBottom, minDown = B.coreTop;
+    if (b >= a) {
+      for (let x = x0; x < x1; x++) {
+        let r0 = -1, last = -1;
+        const close = () => {
+          if (r0 < 0 || last - r0 < 1 || last - r0 > Math.min((b - a) * 0.7, sp * 5)) return; // specks, page edges, long rules
+          if (r0 - a <= b - last) { if (last > maxUp) maxUp = last; } else if (r0 < minDown) minDown = r0;
+        };
+        for (let y = a; y <= b; y++) {
+          if (dark[y * w + x]) { if (r0 < 0 || y - last > 2) { close(); r0 = y; } last = y; }
+        }
+        close();
+      }
+    }
+    A.bottom = Math.min(B.coreTop - 1, maxUp + pad);
+    B.top = Math.max(A.coreBottom + 1, minDown - pad);
+    downs.push(A.bottom - A.coreBottom); ups.push(B.coreTop - B.top);
+  }
   const med = (a, d) => (a.length ? a.slice().sort((p, q) => p - q)[Math.floor(a.length / 2)] : d);
   const upM = Math.max(med(ups, sp * 6), sp * 4), downM = Math.max(med(downs, sp * 6), sp * 4);
   systems.forEach((s) => {
-    if (s.lim0 < 0) {
+    if (s.top < 0) {
       // first system on the page: extend through attached ink (high notes), at most the usual margin
-      const lim = Math.max(0, Math.round(s.coreTop - upM * 1.5));
+      const lim = Math.max(0, Math.round(s.coreTop - Math.max(upM * 1.5, sp * 9)));
       let y = trimUp(s.coreTop, lim);
       // allow one small blank gap (tempo text just above the staff)
       s.top = Math.max(0, Math.min(y - pad, Math.round(s.coreTop - upM)));
@@ -392,14 +409,13 @@ function detectSystems(gray, w, h) {
       // do not cut through a title or tempo line: slide down to the next clear row
       while (s.top < s.coreTop - sp * 2 && !blank(s.top)) s.top++;
     }
-    if (s.lim1 < 0) {
-      const lim = Math.min(h - 1, Math.round(s.coreBottom + downM * 1.5));
+    if (s.bottom < 0) {
+      const lim = Math.min(h - 1, Math.round(s.coreBottom + Math.max(downM * 1.5, sp * 9)));
       let y = trimDown(s.coreBottom, lim);
       s.bottom = Math.min(h - 1, Math.max(y + pad, Math.round(s.coreBottom + downM)));
       s.bottom = Math.min(s.bottom, lim);
       while (s.bottom > s.coreBottom + sp * 2 && !blank(s.bottom)) s.bottom--;
     }
-    delete s.lim0; delete s.lim1;
   });
   return { systems, x0, x1, staffSpace: sp };
 }
@@ -565,6 +581,7 @@ const S = {
   cur: 0, mode: 'idle', // idle | learn | follow
   ref: null,   // { dim, n, data:Float32Array, lineStart:[], nLines }
   set: { trans: 'push', sens: 1, night: 0, land: 1 },
+  autoOn: true,
 };
 try { Object.assign(S.set, JSON.parse(localStorage.getItem('twoline.set') || '{}')); } catch (e) { /* storage may be unavailable */ }
 const saveSet = () => { try { localStorage.setItem('twoline.set', JSON.stringify(S.set)); } catch (e) { /* ignore */ } };
@@ -908,6 +925,10 @@ function updateBar() {
   $('stTag').hidden = !S.isSample;
   const active = S.mode !== 'idle';
   $('stLearn').hidden = active; $('stFollow').hidden = active; $('stStop').hidden = !active;
+  $('stAuto').hidden = S.mode !== 'follow';
+  $('stAuto').classList.toggle('on', S.autoOn); $('stAuto').setAttribute('aria-checked', S.autoOn ? 'true' : 'false');
+  $('stAutoTx').textContent = S.autoOn ? '자동 넘김 켬' : '자동 넘김 끔 · 손으로';
+  $('navPrev').hidden = S.mode === 'learn';
   $('stFollow').disabled = !S.ref;
   const hint = $('hint');
   if (S.mode === 'learn') {
@@ -931,6 +952,15 @@ function stepBy(d) {
   }
   go(S.cur + d);
 }
+$('navPrev').addEventListener('click', (e) => { e.stopPropagation(); stepBy(-1); });
+$('navNext').addEventListener('click', (e) => { e.stopPropagation(); stepBy(1); });
+$('stAuto').addEventListener('click', () => {
+  S.autoOn = !S.autoOn;
+  // turning it back on: start listening again from the line now on screen
+  if (S.autoOn && S.mode === 'follow' && T) { const ls = S.ref.lineStart; T.reset(ls[Math.min(S.cur, ls.length - 1)]); }
+  updateBar();
+  toast(S.autoOn ? '자동 넘김을 다시 켰습니다. 지금 줄부터 따라갑니다.' : '자동 넘김을 껐습니다. 화면 양옆 버튼이나 탭으로 넘기세요.', 2500);
+});
 $('view').addEventListener('click', (e) => {
   const r = $('view').getBoundingClientRect();
   const fx = isRot() ? (e.clientY - r.top) / r.height : (e.clientX - r.left) / r.width;
@@ -1002,7 +1032,7 @@ function tick() {
   if (S.mode === 'learn') L.frames.push(f);
   else if (S.mode === 'follow' && T) {
     const ln = T.step(f);
-    if (ln !== S.cur) go(ln, true);
+    if (ln !== S.cur && S.autoOn) go(ln, true);
     const ls = S.ref.lineStart, a = ls[T.line], b = T.line + 1 < ls.length ? ls[T.line + 1] : S.ref.n;
     $('progFill').style.width = clamp(((T.pos - a) / Math.max(1, b - a)) * 100, 0, 100) + '%';
   }
@@ -1054,7 +1084,7 @@ async function begin(kind, file) {
   }
   $('srcSheet').hidden = true;
   if (action === 'learn') { L = { frames: [], marks: [0] }; S.cur = 0; S.mode = 'learn'; }
-  else { T = new Tracker(S.ref.data, S.ref.n, S.ref.dim, S.ref.lineStart); const ls = S.ref.lineStart; T.reset(ls[Math.min(S.cur, ls.length - 1)]); S.mode = 'follow'; }
+  else { T = new Tracker(S.ref.data, S.ref.n, S.ref.dim, S.ref.lineStart); const ls = S.ref.lineStart; T.reset(ls[Math.min(S.cur, ls.length - 1)]); S.mode = 'follow'; S.autoOn = true; }
   settle();
 }
 $('stLearn').addEventListener('click', () => askSource('learn'));
